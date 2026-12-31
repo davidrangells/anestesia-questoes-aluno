@@ -8,6 +8,7 @@ import { recordAnswer } from "@/lib/study-tracking";
 import { embaralhaAlternativas, podeEmbaralhar } from "@/lib/shuffle-options";
 import { Button } from "@/components/ui/button";
 import { CalendarDays, CheckCircle2, XCircle, ChevronLeft, RotateCcw, Sparkles } from "lucide-react";
+import { toRichHtml } from "@/lib/rich-html";
 
 type Phase = "loading" | "error" | "answering" | "revealed";
 
@@ -46,32 +47,6 @@ function getOptions(q: RawQuestion): QuestionOption[] {
     .map((o) => ({ id: safeStr(o.id).toUpperCase(), text: safeStr(o.text), imageUrl: o.imageUrl ?? null }))
     .filter((o) => o.id)
     .sort((a, b) => a.id.localeCompare(b.id));
-}
-
-const ALLOWED_TAGS = new Set(["p", "br", "strong", "b", "em", "i", "u", "sub", "sup", "span", "ul", "ol", "li", "blockquote", "code", "pre"]);
-
-function sanitizeRich(raw: string): string {
-  if (typeof window === "undefined") return raw;
-  const parser = new DOMParser();
-  const d = parser.parseFromString(raw, "text/html");
-  d.querySelectorAll("script,style,iframe,object,embed").forEach((n) => n.remove());
-  Array.from(d.body.querySelectorAll("*")).forEach((el) => {
-    if (!ALLOWED_TAGS.has(el.tagName.toLowerCase())) {
-      const frag = d.createDocumentFragment();
-      while (el.firstChild) frag.appendChild(el.firstChild);
-      el.replaceWith(frag);
-    } else {
-      Array.from(el.attributes).forEach((attr) => {
-        if (attr.name.startsWith("on") || attr.name === "style") el.removeAttribute(attr.name);
-      });
-    }
-  });
-  return d.body.innerHTML;
-}
-
-function toHtml(raw: string): string {
-  if (!raw.trim()) return "";
-  return /<[a-z][\s\S]*>/i.test(raw) ? sanitizeRich(raw) : raw.replace(/\n/g, "<br>");
 }
 
 export default function QuestaoDoDiaClient() {
@@ -136,9 +111,9 @@ export default function QuestaoDoDiaClient() {
         : [],
     [question, dateKey]
   );
-  const statementHtml = useMemo(() => (question ? toHtml(getStatement(question)) : ""), [question]);
+  const statementHtml = useMemo(() => (question ? toRichHtml(getStatement(question)) : ""), [question]);
   const imageUrl = useMemo(() => (question ? getImageUrl(question) : ""), [question]);
-  const explanationHtml = useMemo(() => (question ? toHtml(getExplanation(question)) : ""), [question]);
+  const explanationHtml = useMemo(() => (question ? toRichHtml(getExplanation(question)) : ""), [question]);
 
   async function onConfirm() {
     const u = auth.currentUser;
@@ -301,7 +276,7 @@ export default function QuestaoDoDiaClient() {
               <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                 <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Comentário</div>
                 <div
-                  className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-300 [&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline"
+                  className="comentario-rico mt-1 text-sm leading-6 text-slate-700 dark:text-slate-300"
                   dangerouslySetInnerHTML={{ __html: explanationHtml }}
                 />
               </div>

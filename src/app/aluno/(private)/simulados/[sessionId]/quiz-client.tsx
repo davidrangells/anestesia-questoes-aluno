@@ -20,6 +20,7 @@ import { embaralhaAlternativas, podeEmbaralhar } from "@/lib/shuffle-options";
 import { usePageHeader } from "@/components/aluno/AlunoPageHeaderContext";
 import { ChevronLeft, ChevronRight, CheckCircle2, XCircle, AlertCircle, Flag } from "lucide-react";
 import { SkeletonCard } from "@/components/ui/skeleton";
+import { sanitizeRichText } from "@/lib/rich-html";
 
 type SessionDoc = {
   id: string;
@@ -94,100 +95,6 @@ function getErrorMessage(error: unknown, fallback: string) {
 
 function cn(...xs: Array<string | false | null | undefined>) {
   return xs.filter(Boolean).join(" ");
-}
-
-function escapeHtml(raw: string) {
-  return raw
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
-const ALLOWED_RICH_TAGS = new Set([
-  "p",
-  "br",
-  "strong",
-  "b",
-  "em",
-  "i",
-  "u",
-  "s",
-  "sub",
-  "sup",
-  "span",
-  "ul",
-  "ol",
-  "li",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "blockquote",
-  "code",
-  "pre",
-  "a",
-]);
-
-function sanitizeRichText(raw: string) {
-  const input = String(raw || "");
-  if (!input) return "";
-
-  if (typeof window === "undefined") {
-    return escapeHtml(input).replaceAll("\n", "<br />");
-  }
-
-  const parser = new window.DOMParser();
-  const doc = parser.parseFromString(input, "text/html");
-
-  doc.querySelectorAll("script,style,iframe,object,embed,link,meta").forEach((node) => node.remove());
-
-  const elements = Array.from(doc.body.querySelectorAll("*"));
-  elements.forEach((el) => {
-    const tag = el.tagName.toLowerCase();
-
-    if (!ALLOWED_RICH_TAGS.has(tag)) {
-      const fragment = doc.createDocumentFragment();
-      while (el.firstChild) fragment.appendChild(el.firstChild);
-      el.replaceWith(fragment);
-      return;
-    }
-
-    const attrs = Array.from(el.attributes);
-    attrs.forEach((attr) => {
-      const name = attr.name.toLowerCase();
-      const value = attr.value;
-
-      if (name.startsWith("on") || name === "style") {
-        el.removeAttribute(attr.name);
-        return;
-      }
-
-      if (tag === "a" && name === "href") {
-        const href = value.trim().toLowerCase();
-        const isSafeHref =
-          href.startsWith("http://") ||
-          href.startsWith("https://") ||
-          href.startsWith("mailto:") ||
-          href.startsWith("tel:");
-        if (!isSafeHref) {
-          el.removeAttribute("href");
-        } else {
-          el.setAttribute("target", "_blank");
-          el.setAttribute("rel", "noopener noreferrer");
-        }
-        return;
-      }
-
-      if (tag === "a" && (name === "target" || name === "rel")) return;
-      if (name !== "href") el.removeAttribute(attr.name);
-    });
-  });
-
-  return doc.body.innerHTML;
 }
 
 /**
@@ -979,7 +886,7 @@ export default function QuizClient({ sessionId }: { sessionId: string }) {
               <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-700/80 dark:bg-slate-800/50">
                 <div className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Comentário</div>
                 <div
-                  className="text-sm leading-6 text-slate-700 dark:text-slate-300 [&_p]:my-2 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-bold"
+                  className="comentario-rico text-sm leading-6 text-slate-700 dark:text-slate-300"
                   dangerouslySetInnerHTML={{ __html: explanationHtml }}
                 />
               </div>

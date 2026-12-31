@@ -25,6 +25,7 @@ import {
   Sparkles,
   Zap,
 } from "lucide-react";
+import { toRichHtml } from "@/lib/rich-html";
 
 const MAX_REVIEW_QUESTIONS = 30;
 
@@ -87,32 +88,6 @@ function getCorrectId(q: QuestionDoc): string {
 
 function getExplanation(q: QuestionDoc): string {
   return safeStr(q.explanation ?? q.comentario ?? q.comment ?? "");
-}
-
-const ALLOWED_TAGS = new Set(["p", "br", "strong", "b", "em", "i", "u", "sub", "sup", "span", "ul", "ol", "li", "blockquote", "code", "pre"]);
-
-function sanitizeRich(raw: string): string {
-  if (typeof window === "undefined") return raw;
-  const parser = new DOMParser();
-  const d = parser.parseFromString(raw, "text/html");
-  d.querySelectorAll("script,style,iframe,object,embed").forEach((n) => n.remove());
-  Array.from(d.body.querySelectorAll("*")).forEach((el) => {
-    if (!ALLOWED_TAGS.has(el.tagName.toLowerCase())) {
-      const frag = d.createDocumentFragment();
-      while (el.firstChild) frag.appendChild(el.firstChild);
-      el.replaceWith(frag);
-    } else {
-      Array.from(el.attributes).forEach((attr) => {
-        if (attr.name.startsWith("on") || attr.name === "style") el.removeAttribute(attr.name);
-      });
-    }
-  });
-  return d.body.innerHTML;
-}
-
-function toHtml(raw: string): string {
-  if (!raw.trim()) return "";
-  return /<[a-z][\s\S]*>/i.test(raw) ? sanitizeRich(raw) : raw.replace(/\n/g, "<br>");
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -436,8 +411,8 @@ function ErrorCard({
   }
 
   const correctId = detail ? getCorrectId(detail) : safeStr(item.correctOptionId).toUpperCase();
-  const explanationHtml = detail ? toHtml(getExplanation(detail)) : "";
-  const statementHtml = detail ? toHtml(getStatement(detail)) : "";
+  const explanationHtml = detail ? toRichHtml(getExplanation(detail)) : "";
+  const statementHtml = detail ? toRichHtml(getStatement(detail)) : "";
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800/80 dark:bg-slate-900/50">
@@ -546,7 +521,7 @@ function ErrorCard({
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
                   <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Comentário</div>
                   <div
-                    className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-300 [&_p]:my-1 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:underline"
+                    className="comentario-rico mt-1 text-sm leading-6 text-slate-700 dark:text-slate-300"
                     dangerouslySetInnerHTML={{ __html: explanationHtml }}
                   />
                 </div>
