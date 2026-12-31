@@ -64,3 +64,107 @@ html {
     @apply min-h-[110px] w-full resize-y rounded-2xl border border-slate-300 bg-white px-4 py-3 text-base leading-6 text-slate-900 outline-none transition placeholder:text-slate-600 focus:border-slate-400 focus:ring-4 focus:ring-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-slate-500 dark:focus:ring-slate-800;
   }
 }
+
+/* Comentário das questões. Cor semântica vem de <span class="destaque|alerta"> (src/lib/rich-html.ts). */
+.comentario-rico p,
+.comentario-rico ul,
+.comentario-rico ol,
+.comentario-rico .tabela-rolavel {
+  margin: 0.75rem 0;
+}
+
+.comentario-rico > :first-child {
+  margin-top: 0;
+}
+
+.comentario-rico > :last-child {
+  margin-bottom: 0;
+}
+
+.comentario-rico ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.comentario-rico ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.comentario-rico li + li {
+  margin-top: 0.375rem;
+}
+
+.comentario-rico li > p,
+.comentario-rico th > p,
+.comentario-rico td > p {
+  margin: 0;
+}
+
+.comentario-rico strong,
+.comentario-rico b {
+  font-weight: 700;
+}
+
+.comentario-rico a {
+  text-decoration: underline;
+}
+
+.comentario-rico .destaque {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.comentario-rico .alerta {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.dark .comentario-rico .destaque {
+  color: #93c5fd;
+}
+
+.dark .comentario-rico .alerta {
+  color: #fcd34d;
+}
+
+.tabela-rolavel {
+  overflow-x: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+}
+
+.tabela-rolavel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela-rolavel th,
+.tabela-rolavel td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela-rolavel th {
+  background: #e2e8f0;
+  font-weight: 700;
+}
+
+.tabela-rolavel tr + tr > *,
+.tabela-rolavel thead + tbody > tr > * {
+  border-top: 1px solid #cbd5e1;
+}
+
+.tabela-rolavel tr > * + * {
+  border-left: 1px solid #cbd5e1;
+}
+
+.dark .tabela-rolavel,
+.dark .tabela-rolavel tr > * {
+  border-color: #334155;
+}
+
+.dark .tabela-rolavel th {
+  background: #1e293b;
+}
